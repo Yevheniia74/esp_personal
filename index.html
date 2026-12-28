@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f2eb">
+<title>Мой испанский</title>
+<style>
+:root{--bg:#f5f2eb;--card:#fffdf8;--ink:#252821;--muted:#73776d;--accent:#356b58;--line:#e4e0d6;--soft:#eaf1ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:760px;margin:auto;padding:22px 16px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+h1{font-size:25px;margin:0}h2{font-size:19px;margin:0 0 12px}.sub{color:var(--muted);font-size:13px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+button,.btn{border:0;border-radius:12px;padding:11px 15px;background:var(--accent);color:white;font-weight:600;font-size:14px;cursor:pointer}
+button.secondary,.btn.secondary{background:#e8e7df;color:var(--ink)}button.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);font:inherit}
+label{display:block;color:var(--muted);font-size:13px;margin:10px 0 5px}
+.word{font-size:29px;font-weight:700;text-align:center;margin:20px 0 5px}.translation{text-align:center;color:var(--muted);font-size:19px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.item strong{display:block}.item small{color:var(--muted)}
+.tabs button.active{background:var(--accent);color:white}
+.hidden{display:none!important}.folder{display:flex;justify-content:space-between;width:100%;margin-top:8px;background:var(--soft);color:var(--ink);text-align:left}.item input.pick{width:20px;height:20px;flex:none}.bulk{padding:6px 0}.check{display:flex;gap:8px;align-items:center;color:var(--ink)}.check input{width:auto}.big{font-size:22px;text-align:center;font-weight:650;margin:20px 0}
+.note{font-size:13px;color:var(--muted)}.status{min-height:24px;color:var(--accent);font-weight:600}
+input[type=range]{padding:0}.counter{text-align:center;color:var(--muted);font-size:13px}
+@media(max-width:520px){main{padding:16px 12px 36px}.panel{padding:15px}.top{align-items:flex-start}}
+</style></head>
+<body><main>
+<header class="top"><div><h1>Мой испанский</h1><div class="sub">Личный словарь</div></div><div class="sub" id="count">0 слов</div></header>
+<nav class="tabs">
+<button class="active" data-tab="dictionary">Словарь</button>
+<button class="secondary" data-tab="listen">Слушать</button>
+<button class="secondary" data-tab="quiz">Проверка</button>
+<button class="secondary" data-tab="settings">Настройки</button>
+</nav>
+<section id="dictionary" class="view">
+<div class="panel">
+<h2>Добавить слово или фразу</h2>
+<label>Испанский</label><input id="es" placeholder="Например, darse cuenta">
+<label>Перевод на русский</label><input id="ru" placeholder="Например, осознать">
+<div id="wFolderBox"><label>Сохранить в папку</label><select id="wFolder"></select></div>
+<div class="row" style="margin-top:13px"><button id="add">Добавить</button><button class="secondary" id="clearForm">Очистить</button></div>
+<div class="status" id="addStatus"></div>
+</div>
+<div class="panel">
+<h2>Импорт и экспорт</h2>
+<div class="row"><button class="secondary" id="export">Экспорт CSV</button><label class="btn secondary" style="text-align:center;cursor:pointer">Импорт CSV<input id="import" type="file" accept=".csv,.txt" hidden></label></div>
+<p class="note">Для Excel: сохраните таблицу как CSV UTF-8. Столбцы: испанский, русский и, по желанию, папка. Также можно вставить данные из Excel в CSV-файл.</p>
+</div>
+<div class="panel"><div class="row"><h2 style="margin:0">Мои слова</h2><input id="filter" placeholder="Поиск" style="max-width:190px"></div><button class="ghost" id="newFolder" style="width:100%;margin-top:12px">Создать папку</button><div id="list"></div></div>
+</section>
+<section id="listen" class="view hidden">
+<div class="panel">
+<h2>Аудиотренировка</h2>
+<label for="lfolder">Папка</label><select id="lfolder"></select>
+<label class="check"><input type="checkbox" id="shuffle">Перемешивать слова</label>
+<label for="ldir">Направление</label><select id="ldir"><option value="ru-es">Русский → испанский</option><option value="es-ru">Испанский → русский</option></select>
+<div class="counter" id="listenCount"></div>
+<div class="word" id="listenEs">Добавьте слова в словарь</div><div class="translation" id="listenRu"></div>
+<div class="row" style="margin-top:22px"><button class="secondary" id="prev">Назад</button><button id="play">▶ Слушать</button><button class="secondary" id="next">Далее</button></div>
+<label class="check"><input type="checkbox" id="autoSpeak">Озвучивать сразу при «Назад» и «Далее»</label>
+<label class="check"><input type="checkbox" id="loop">Повторять список по кругу</label>
+<div class="row" style="margin-top:10px"><button class="ghost" id="auto">▶ Автовоспроизведение</button><button class="secondary" id="stop">Стоп</button></div>
+<div class="status" id="audioStatus"></div>
+</div>
+</section>
+<section id="quiz" class="view hidden">
+<div class="panel">
+<h2>Самопроверка</h2><label for="qfolder">Папка</label><select id="qfolder"></select>
+<label class="check"><input type="checkbox" id="qshuffle">Перемешивать слова</label>
+<label for="input">Как отвечать</label><select id="input"><option value="text">Ввод текста</option><option value="mic">Микрофон</option></select>
+<label for="dir">Что проверяем</label><select id="dir"><option value="ru-es">Русский → испанский</option><option value="es-ru">Испанский → русский</option><option value="audio">На слух: слышу испанский, пишу по-русски</option><option value="audio-ru">На слух: слышу русский, пишу по-испански</option></select>
+<div class="counter" id="quizCount"></div><div class="big" id="prompt">Добавьте слова в словарь</div>
+<button class="secondary hidden" id="again" style="width:100%;margin-bottom:10px">🔊 Прослушать</button>
+<button id="go" class="hidden" style="width:100%;margin-bottom:10px">▶ Пуск</button>
+<button id="mic" class="hidden" style="width:100%">🎤 Произнести ответ</button>
+<input id="answer" placeholder="Ваш ответ" autocomplete="off">
+<div class="row" style="margin-top:12px"><button id="check">Проверить</button><button class="secondary" id="show">Показать ответ</button><button class="secondary" id="qnext">Следующее</button></div>
+<div class="sub" id="heard" style="margin-top:8px"></div>
+<div class="status" id="feedback"></div><div class="sub" id="correctAnswer"></div>
+</div>
+</section>
+<section id="settings" class="view hidden">
+<div class="panel"><h2>Настройки аудио</h2>
+<label>Сколько раз звучит испанское слово: <b id="repVal">2</b></label><input id="reps" type="range" min="1" max="3" value="2">
+<label>Скорость речи: <b id="speedVal">0,85×</b></label><input id="speed" type="range" min="0.5" max="1.5" step="0.05" value="0.85">
+<label>Пауза между частями (секунд): <b id="pauseVal">1</b></label><input id="pause" type="range" min="0" max="5" step="0.5" value="1">
+<p class="note">Используются голоса, установленные на устройстве. Для работы без интернета заранее скачайте испанский (Испания) и русский голос в настройках синтеза речи вашей системы.</p>
+</div>
+<div class="panel"><h2>Резервная копия</h2><button class="secondary" id="backup">Скачать резервную копию JSON</button><label class="btn secondary" style="text-align:center;cursor:pointer">Восстановить JSON<input id="restore" type="file" accept=".json" hidden></label><p class="note">Переносите CSV или JSON между Android и Windows вручную. Автоматической синхронизации между устройствами без сети нет.</p></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const clean=s=>String(s??'').trim();
+let words=load('mySpanishWords',[]);
+let folders=load('mySpanishFolders',[]);
+let cfg=load('mySpanishSettings',{});
+if(!cfg.v)cfg={speed:0.85,pause:1,...cfg,reps:2,v:2};
+cfg={ldir:'ru-es',input:'text',...cfg,ruReps:1};cfg.reps=Math.min(cfg.reps,3);
+let lf='*',qf='*',editing=null,order=[],qorder=[],idx=0,qidx=0,autoRun=false,run=0;
+const store=()=>{localStorage.setItem('mySpanishWords',JSON.stringify(words));localStorage.setItem('mySpanishFolders',JSON.stringify(folders));localStorage.setItem('mySpanishSettings',JSON.stringify(cfg))};
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const pool=f=>words.filter(w=>f==='*'||w.folder===f);
+function mix(a,id='shuffle'){if($(id).checked)for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function addFolder(n){n=clean(n);if(n&&n!=='*'&&!folders.includes(n))folders.push(n);return n}
+function renderFolders(){
+ words.forEach(w=>{if(w.folder)addFolder(w.folder)});
+ if(!folders.includes(lf))lf='*';if(!folders.includes(qf))qf='*';
+ const opts=folders.map(f=>`<option value="${esc(f)}">${esc(f)}</option>`).join('');
+ for(const [id,v] of [['lfolder',lf],['qfolder',qf]]){$(id).innerHTML='<option value="*">Все слова</option>'+opts;$(id).value=v}
+ const keep=$('wFolder').value;$('wFolder').innerHTML=opts;$('wFolder').value=folders.includes(keep)?keep:folders[0]||'';
+ $('wFolderBox').classList.toggle('hidden',!folders.length);
+}
+let openF=null,keys=[];const sel=new Set();
+function renderList(){
+ $('count').textContent='Слов: '+words.length;
+ sel.forEach(w=>{if(!words.includes(w))sel.delete(w)});
+ const f=clean($('filter').value).toLowerCase();
+ const row=w=>`<div class="item"><input type="checkbox" class="pick" data-sel="${words.indexOf(w)}"${sel.has(w)?' checked':''}><div style="flex:1;min-width:0"><strong>${esc(w.es)}</strong><small>${esc(w.ru)}</small></div><button class="ghost" data-edit="${words.indexOf(w)}">Изм.</button><button class="secondary" data-del="${words.indexOf(w)}">×</button></div>`;
+ keys=[...folders];if(words.some(w=>!w.folder))keys.push('');
+ $('list').innerHTML=keys.map((k,n)=>{
+  const all=words.filter(w=>(w.folder||'')===k),found=all.filter(w=>(w.es+' '+w.ru).toLowerCase().includes(f));
+  if(f&&!found.length)return'';
+  const isOpen=f||openF===k;
+  let body='';
+  if(isOpen){
+   const chosen=found.filter(w=>sel.has(w)).length;
+   const targets=folders.filter(x=>x!==k).map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
+   body=found.length?`<div class="bulk"><label class="check"><input type="checkbox" data-all="${n}"${chosen===found.length?' checked':''}>Выбрать все</label>${chosen?`<div class="row"><select data-move="${n}"><option value="">Перенести (${chosen}) в…</option>${targets}</select><button class="secondary" data-delsel="${n}">Удалить (${chosen})</button></div>`:''}</div>`+found.map(row).join(''):'<p class="note">В папке пока нет слов.</p>';
+   if(k)body=`<div class="row" style="margin-top:8px"><button class="ghost" data-ren="${n}">Переименовать</button><button class="ghost" data-rm="${n}">Удалить</button></div>`+body;
+  }
+  return `<button class="folder" data-open="${n}" aria-expanded="${!!isOpen}"><span>${isOpen?'📂':'📁'} ${esc(k||'Не в папках')}</span><span class="note">${all.length}</span></button>${body}`;
+ }).join('')||`<p class="note">${f?'Ничего не найдено.':'Пока нет папок. Создайте первую кнопкой «Создать папку».'}</p>`;
+}
+const shown=n=>{const f=clean($('filter').value).toLowerCase();return words.filter(w=>(w.folder||'')===keys[n]&&(w.es+' '+w.ru).toLowerCase().includes(f))};
+$('list').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;
+ if(d.open!==undefined){openF=openF===keys[d.open]?null:keys[d.open];sel.clear();if(openF)$('wFolder').value=openF;renderList()}
+ else if(d.ren!==undefined)renameFolder(keys[d.ren]);
+ else if(d.rm!==undefined)removeFolder(keys[d.rm]);
+ else if(d.edit!==undefined)editWord(+d.edit);
+ else if(d.del!==undefined)deleteWord(+d.del);
+ else if(d.delsel!==undefined){const list=shown(d.delsel).filter(w=>sel.has(w));if(!confirm('Удалить выбранные слова: '+list.length+'?'))return;if(list.includes(editing))clearForm();words=words.filter(w=>!list.includes(w));sel.clear();save()}};
+$('list').onchange=e=>{const t=e.target,d=t.dataset;
+ if(d.sel!==undefined){const w=words[d.sel];t.checked?sel.add(w):sel.delete(w);renderList()}
+ else if(d.all!==undefined){shown(d.all).forEach(w=>t.checked?sel.add(w):sel.delete(w));renderList()}
+ else if(d.move!==undefined&&t.value){shown(d.move).filter(w=>sel.has(w)).forEach(w=>w.folder=t.value);sel.clear();save()}};
+function reset(){setQuiz(false);stopAudio();order=mix(pool(lf));qorder=mix(pool(qf),'qshuffle');idx=qidx=0;showListen();showQuiz()}
+function save(){renderFolders();store();renderList();reset()}
+$('lfolder').onchange=()=>{lf=$('lfolder').value;reset()};
+$('qfolder').onchange=()=>{qf=$('qfolder').value;reset();hear()};
+$('newFolder').onclick=()=>{const n=addFolder(prompt('Название папки'));if(n&&n!=='*'){openF=n;sel.clear();save();$('wFolder').value=n}};
+function renameFolder(old){const n=clean(prompt('Новое название',old));if(!n||n==='*'||n===old)return;words.forEach(w=>{if(w.folder===old)w.folder=n});folders=folders.filter(f=>f!==old);addFolder(n);if(openF===old)openF=n;if(lf===old)lf=n;if(qf===old)qf=n;save()}
+function removeFolder(old){if(!confirm('Удалить папку «'+old+'»? Слова останутся и будут показаны в «Не в папках».'))return;words.forEach(w=>{if(w.folder===old)w.folder=''});folders=folders.filter(f=>f!==old);openF=null;sel.clear();save()}
+$('shuffle').onchange=$('qshuffle').onchange=reset;
+window.deleteWord=i=>{if(!confirm('Удалить эту запись?'))return;if(editing===words[i])clearForm();words.splice(i,1);save()};
+window.editWord=i=>{editing=words[i];$('es').value=editing.es;$('ru').value=editing.ru;$('wFolder').value=editing.folder||'';$('add').textContent='Сохранить';$('es').focus()};
+function clearForm(){editing=null;$('es').value=$('ru').value='';$('add').textContent='Добавить';$('addStatus').textContent=''}
+$('add').onclick=()=>{const es=clean($('es').value),ru=clean($('ru').value),folder=$('wFolder').value;if(!es||!ru){$('addStatus').textContent='Заполните оба поля.';return}if(editing)Object.assign(editing,{es,ru,folder});else words.push({es,ru,folder});clearForm();$('addStatus').textContent='Сохранено.';save()};
+$('clearForm').onclick=clearForm;
+$('filter').oninput=renderList;
+function showListen(){const w=order[idx];$('listenEs').textContent=w?.es||'Добавьте слова в эту папку';$('listenRu').textContent=w?.ru||'';$('listenCount').textContent=w?`${idx+1} из ${order.length}`:'Слов пока нет';['prev','next','play','auto'].forEach(id=>$(id).disabled=!w)}
+function speak(text,lang){return new Promise(done=>{if(!('speechSynthesis'in window)){$('audioStatus').textContent=$('feedback').textContent='Этот браузер не умеет озвучивать текст.';return done()}const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=cfg.speed;const v=speechSynthesis.getVoices(),n=x=>x.lang.replace('_','-');u.voice=v.find(x=>n(x)===lang)||v.find(x=>n(x).startsWith(lang.slice(0,2)))||null;u.onend=u.onerror=done;speechSynthesis.speak(u)})}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function stopAudio(){run++;autoRun=false;window.speechSynthesis?.cancel();$('audioStatus').textContent=''}
+async function sayCard(w,id){
+ const ru=Array(cfg.ruReps).fill([w.ru,'ru-RU']),es=Array(cfg.reps).fill([w.es,'es-ES']);
+ const parts=cfg.ldir==='es-ru'?[...es,...ru]:[...ru,...es];
+ for(const [t,l] of parts){if(id!==run)return false;await speak(t,l);if(id!==run)return false;await wait(cfg.pause*1000)}
+ return id===run;
+}
+function playOne(){stopAudio();if(order[idx])sayCard(order[idx],run)}
+async function playAll(){
+ stopAudio();const id=run;autoRun=true;$('audioStatus').textContent='Автовоспроизведение…';
+ let lock;try{lock=await navigator.wakeLock?.request('screen')}catch{}
+ while(id===run){
+  showListen();if(!await sayCard(order[idx],id))break;
+  if(idx<order.length-1)idx++;else if($('loop').checked){order=mix(order);idx=0}else{autoRun=false;$('audioStatus').textContent='Список закончен.';idx=0;showListen();break}
+ }
+ lock?.release().catch(()=>{});
+}
+$('play').onclick=playOne;$('auto').onclick=playAll;
+$('stop').onclick=()=>{stopAudio();$('audioStatus').textContent='Остановлено.'};
+function step(d){const was=autoRun;stopAudio();idx=(idx+d+order.length)%order.length;showListen();if(was)playAll();else if($('autoSpeak').checked)playOne()}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+let sr=null,voiceRun=0,quizOn=false;
+function setQuiz(on){quizOn=on;$('go').textContent=on?'⏹ Стоп':'▶ Пуск'}
+function stopVoice(){voiceRun++;sr?.abort();sr=null;$('mic').textContent='🎤 Произнести ответ'}
+function resetVoice(w){stopVoice();$('heard').textContent='';const voice=$('input').value==='mic';$('mic').classList.toggle('hidden',!voice);$('answer').classList.toggle('hidden',voice);$('check').classList.toggle('hidden',voice);$('mic').disabled=!w}
+$('mic').onclick=()=>{
+ if(sr){stopVoice();return}
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){$('heard').textContent='Этот браузер не распознаёт речь. Попробуйте Chrome.';return}
+ if(nextTimer)return;stopVoice();stopAudio();
+ const id=voiceRun,r=sr=new SR();r.lang=toEs()?'es-ES':'ru-RU';r.maxAlternatives=5;
+ r.onresult=e=>{if(id!==voiceRun)return;const alts=[...e.results[0]].map(a=>a.transcript),good=goodAnswers(qorder[qidx]);
+  const best=alts.find(a=>good.includes(norm(a)))||alts[0];$('answer').value=best;$('heard').textContent='Услышано: '+best;check()};
+ r.onerror=e=>{if(id!==voiceRun)return;$('heard').textContent={'not-allowed':'Нет доступа к микрофону. Разрешите его в браузере.','network':'Для распознавания нужен интернет.','no-speech':'Ничего не слышно. Попробуйте ещё раз.'}[e.error]||'Не удалось распознать речь.'};
+ r.onend=()=>{if(id===voiceRun){sr=null;$('mic').textContent='🎤 Произнести ответ'}};
+ $('mic').textContent='Слушаю…';r.start();
+};
+$('input').onchange=()=>{cfg.input=$('input').value;store();setQuiz(false);stopAudio();showQuiz()};
+let nextTimer=null;
+function showQuiz(){clearTimeout(nextTimer);nextTimer=null;const w=qorder[qidx],d=$('dir').value;
+ $('prompt').textContent=!w?'Добавьте слова в эту папку':d==='ru-es'?w.ru:d==='es-ru'?w.es:d==='audio'?'Послушайте и напишите перевод':'Послушайте и напишите по-испански';
+ $('answer').placeholder=toEs()?'Напишите по-испански':'Напишите по-русски';
+ $('again').classList.toggle('hidden',!d.startsWith('audio'));$('go').classList.toggle('hidden',!d.startsWith('audio'));$('go').disabled=!w;
+ $('quizCount').textContent=w?`${qidx+1} из ${qorder.length}`:'Слов пока нет';
+ resetVoice(w);$('answer').value='';$('feedback').textContent='';$('correctAnswer').textContent='';['again','check','show','qnext'].forEach(id=>$(id).disabled=!w)}
+async function hear(){const w=qorder[qidx];const d=$('dir').value;if(!quizOn||!w||!d.startsWith('audio')||$('quiz').classList.contains('hidden'))return;stopAudio();const id=run;await(d==='audio'?speak(w.es,'es-ES'):speak(w.ru,'ru-RU'));if(id===run&&quizOn&&$('input').value==='mic'&&!sr&&!nextTimer)$('mic').click()}
+$('dir').onchange=()=>{setQuiz(false);stopAudio();showQuiz()};$('again').onclick=()=>{const w=qorder[qidx];if(!w)return;stopVoice();stopAudio();$('dir').value==='audio'?speak(w.es,'es-ES'):speak(w.ru,'ru-RU')};
+$('go').onclick=()=>{if(quizOn){setQuiz(false);clearTimeout(nextTimer);nextTimer=null;stopVoice();stopAudio()}else{setQuiz(true);showQuiz();hear()}};
+const norm=s=>clean(s).toLowerCase().replace(/ё/g,'е').replace(/[.!?¿¡,;:"«»]/g,'').replace(/\s+/g,' ');
+const bare=s=>s.normalize('NFD').replace(/\u0301/g,'');
+const toEs=()=>['ru-es','audio-ru'].includes($('dir').value);
+const answerText=w=>toEs()?w.es:w.ru;
+const reveal=w=>'Правильный ответ: '+($('dir').value.startsWith('audio')?w.es+' — '+w.ru:answerText(w));
+function goodAnswers(w){const full=answerText(w),noNotes=full.replace(/\([^)]*\)/g,'');return[full,noNotes,...noNotes.split(/[,;\/]/)].map(norm).filter(Boolean)}
+function check(){const w=qorder[qidx];if(!w||nextTimer)return;const a=norm($('answer').value);
+ const good=goodAnswers(w);
+ const exact=good.includes(a),close=!exact&&toEs()&&good.some(g=>bare(g)===bare(a));
+ $('feedback').textContent=exact?'Верно!':close?'Верно, но проверьте ударения.':'Не совсем. Попробуйте ещё раз.';
+ $('correctAnswer').textContent=exact?'':reveal(w);if(exact)nextTimer=setTimeout(()=>{$('qnext').click();$('answer').focus()},1200)}
+$('check').onclick=check;$('answer').onkeydown=e=>{if(e.key==='Enter')check()};
+$('show').onclick=()=>{$('correctAnswer').textContent=reveal(qorder[qidx])};
+$('qnext').onclick=()=>{if(qidx<qorder.length-1)qidx++;else{qorder=mix(qorder,'qshuffle');qidx=0}showQuiz();hear()};
+const csvCell=s=>'"'+String(s).replace(/"/g,'""')+'"';
+$('export').onclick=()=>download('мой-испанский.csv','\ufeffИспанский;Русский;Папка\r\n'+words.map(w=>[w.es,w.ru,w.folder||''].map(csvCell).join(';')).join('\r\n'),'text/csv;charset=utf-8');
+$('import').onchange=async e=>{const file=e.target.files[0];if(!file)return;const lines=(await file.text()).replace(/^\ufeff/,'').split(/\r?\n/).filter(Boolean);const head=lines[0]||'',delim=[';','\t',','].sort((a,b)=>head.split(b).length-head.split(a).length)[0];
+ const rows=lines.slice(1).map(l=>parseCSVLine(l,delim)).filter(r=>clean(r[0])&&clean(r[1]));
+ rows.forEach(r=>words.push({es:clean(r[0]),ru:clean(r[1]),folder:clean(r[2])||openF||''}));
+ if(rows.length)save();$('addStatus').textContent=rows.length?'Импортировано: '+rows.length:'Не найдено строк с испанским и русским.';e.target.value=''};
+function parseCSVLine(line,d){let out=[],s='',q=false;for(let i=0;i<line.length;i++){let c=line[i];if(c==='"'&&q&&line[i+1]==='"'){s+='"';i++}else if(c==='"')q=!q;else if(c===d&&!q){out.push(s);s=''}else s+=c}out.push(s);return out}
+function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+$('backup').onclick=()=>download('мой-испанский-backup.json',JSON.stringify({words,folders,settings:cfg},null,2),'application/json');
+function applyCfg(){for(const k of ['reps','speed','pause','ldir','input'])$(k).value=cfg[k];$('repVal').textContent=cfg.reps;$('speedVal').textContent=String(cfg.speed).replace('.',',')+'×';$('pauseVal').textContent=String(cfg.pause).replace('.',',')}
+$('restore').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.words))throw 0;words=d.words;folders=d.folders||[];cfg={...cfg,...d.settings};lf=qf='*';openF=null;cfg.ruReps=1;cfg.reps=Math.min(cfg.reps,3);applyCfg();save();alert('Резервная копия восстановлена.')}catch{alert('Не удалось прочитать файл резервной копии.')}e.target.value=''};
+$('ldir').onchange=()=>{stopAudio();cfg.ldir=$('ldir').value;store()};
+['reps','speed','pause'].forEach(k=>$(k).oninput=()=>{cfg[k]=+$(k).value;applyCfg();store()});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{setQuiz(false);clearTimeout(nextTimer);nextTimer=null;stopVoice();stopAudio();document.querySelectorAll('[data-tab]').forEach(x=>{x.classList.toggle('active',x===b);x.classList.toggle('secondary',x!==b)});document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hidden',v.id!==b.dataset.tab));if(b.dataset.tab==='quiz')hear()});
+applyCfg();save();
+if('serviceWorker'in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.ready.then(()=>document.querySelector('header .sub').textContent='Личный словарь · доступен без сети')}
+</script></body></html>
